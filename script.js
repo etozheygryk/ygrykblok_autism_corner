@@ -79,7 +79,7 @@ async function loadGallery() {
 
   const { data, error } = await supabaseClient
     .from('gallery')
-    .select('id, file_name, file_path, created_at')
+    .select('id, file_name, file_path, title, description, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
