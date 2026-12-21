@@ -116,6 +116,22 @@ async function loadGallery() {
 
     card.appendChild(image);
 
+// Название фотографии
+if (item.title) {
+  const title = document.createElement('h3');
+  title.className = 'gallery-title';
+  title.textContent = item.title;
+  card.appendChild(title);
+}
+
+// Описание фотографии
+if (item.description) {
+  const description = document.createElement('p');
+  description.className = 'gallery-description';
+  description.textContent = item.description;
+  card.appendChild(description);
+}
+
     if (isAdmin) {
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
@@ -217,11 +233,13 @@ uploadForm.addEventListener('submit', async (event) => {
       }
 
       const { error: insertError } = await supabaseClient
-        .from('gallery')
-        .insert({
-          file_name: file.name,
-          file_path: filePath
-        });
+  .from('gallery')
+  .insert({
+    file_name: file.name,
+    file_path: filePath,
+    title: document.getElementById('image-title').value.trim(),
+    description: document.getElementById('image-description').value.trim()
+  });
 
       if (insertError) {
         await supabaseClient.storage.from('gallery').remove([filePath]);
