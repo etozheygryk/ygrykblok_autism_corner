@@ -5,65 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ИГРИКБЛОК</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
-
   <header>
     <h1>Игрикблок | Уголок аутистического спектра</h1>
     <nav>
       <button class="nav-btn active" data-section="blog">Блог</button>
       <button class="nav-btn" data-section="twitch">Twitch</button>
       <button class="nav-btn" data-section="streams">Записи стримов</button>
+      <button class="nav-btn" data-section="gallery">Галерея</button>
     </nav>
   </header>
 
   <main>
-
-    <!-- Блог -->
     <section id="blog" class="section active">
       <h2>Блог. Вместо телеграмма</h2>
       <div id="posts"></div>
     </section>
 
-    <!-- Twitch -->
     <section id="twitch" class="section">
       <h2>Twitch</h2>
       <div class="twitch-container">
         <div class="player">
-          <!-- Сюда вставим плеер -->
           <iframe
             id="twitch-player"
-            src="https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io"
-            frameborder="0"
+            src="https://player.twitch.tv/?channel=etozheygryk&amp;parent=etozheygryk.github.io"
             allowfullscreen>
           </iframe>
         </div>
         <div class="chat">
-          <!-- Сюда вставим чат -->
           <iframe
             id="twitch-chat"
-            src="https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io"
-            frameborder="0">
+            src="https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io">
           </iframe>
         </div>
       </div>
     </section>
 
-    <!-- Записи стримов -->
-    <section id="streams" class="section">
+    <section id="streams" class="section wide-section">
       <h2>Записи стримов</h2>
       <div class="table-container">
-        <!-- Сюда вставим Google Таблицу -->
         <iframe
           id="google-sheet"
-          src="https://docs.google.com/spreadsheets/d/1CU8CqGOsXDCCo0YsfVVicnBDGWsT_TLudyHHRH452vQ/edit?usp=sharing"
-          frameborder="0">
+          src="https://docs.google.com/spreadsheets/d/1CU8CqGOsXDCCo0YsfVVicnBDGWsT_TLudyHHRH452vQ/edit?usp=sharing">
         </iframe>
       </div>
     </section>
 
-  </main>
+    <section id="gallery" class="section">
+      <h2>Галерея</h2>
+      <p class="gallery-intro">Фотографии и картинки.</p>
 
-  <script src="script.js"></script>
+      <div id="admin-area" class="admin-area">
+        <h3>Управление галереей</h3>
+        <form id="login-form" class="login-form">
+          <label>
+            Электронная почта
+            <input id="login-email" type="email" autocomplete="username" required>
+          </label>
+          <label>
+            Пароль
+            <input id="login-password" type="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit" class="action-btn">Войти</button>
+        </form>
+
+        <div id="admin-controls" class="admin-controls" hidden>
+          <p id="admin-status">Вы вошли как администратор.</p>
+          <form id="upload-form">
+            <label class="file-label">
+              Выбрать изображения
+              <input id="image-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+            </label>
+            <button type="submit" class="action-btn">Загрузить</button>
+          </form>
+          <button id="logout-btn" type="button" class="secondary-btn">Выйти</button>
+        </div>
+        <p id="gallery-message" class="gallery-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid">
+        <p>Загружаем галерею…</p>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
