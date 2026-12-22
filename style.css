@@ -741,3 +741,35 @@ main {
 }
 
 /* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ: КОНЕЦ ===== */
+
+/* ===== АНИМАЦИЯ СНЕГА: НАЧАЛО ===== */
+
+#winter-snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#winter-snow span {
+    position: absolute;
+    top: -30px;
+    left: var(--snow-left);
+    color: #b8dfff;
+    font-size: var(--snow-size);
+    opacity: 0.8;
+    animation: winter-fall var(--snow-duration) linear var(--snow-delay) infinite;
+    user-select: none;
+}
+
+@keyframes winter-fall {
+    from {
+        transform: translate3d(0, -30px, 0) rotate(0deg);
+    }
+    to {
+        transform: translate3d(45px, 110vh, 0) rotate(360deg);
+    }
+}
+
+/* ===== АНИМАЦИЯ СНЕГА: КОНЕЦ ===== */
