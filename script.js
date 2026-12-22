@@ -623,3 +623,33 @@ function updateEkaterinburgClock() {
 
 updateEkaterinburgClock();
 setInterval(updateEkaterinburgClock, 1000);
+
+/* ===== НОВОГОДНИЙ СНЕГОПАД: НАЧАЛО ===== */
+
+(function createWinterSnow() {
+    // Не запускаем анимацию, если пользователь отключил движение
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const snowContainer = document.createElement('div');
+    snowContainer.id = 'winter-snow';
+    snowContainer.setAttribute('aria-hidden', 'true');
+
+    document.body.appendChild(snowContainer);
+
+    for (let i = 0; i < 35; i++) {
+        const snowflake = document.createElement('span');
+
+        snowflake.textContent = '❄';
+
+        snowflake.style.setProperty('--snow-left', `${Math.random() * 100}vw`);
+        snowflake.style.setProperty('--snow-duration', `${8 + Math.random() * 12}s`);
+        snowflake.style.setProperty('--snow-delay', `${Math.random() * -20}s`);
+        snowflake.style.setProperty('--snow-size', `${10 + Math.random() * 14}px`);
+
+        snowContainer.appendChild(snowflake);
+    }
+})();
+
+/* ===== НОВОГОДНИЙ СНЕГОПАД: КОНЕЦ ===== */
