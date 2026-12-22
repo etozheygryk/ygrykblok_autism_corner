@@ -23,6 +23,7 @@ document.querySelectorAll('.nav-btn').forEach((button) => {
 
     if (button.dataset.section === 'gallery') loadGallery();
     if (button.dataset.section === 'blog') loadPosts();
+    if (button.dataset.section === 'streams') loadStreamSheets();
   });
 });
 
@@ -569,6 +570,467 @@ async function deleteImage(item) {
   await loadGallery();
 }
 
+
+/* ===== РЕДАКТОР ЗАПИСЕЙ СТРИМОВ: НАЧАЛО ===== */
+
+let streamSheets = [];
+let activeStreamSheetId = null;
+let selectedStreamRow = null;
+let selectedStreamColumn = null;
+
+function getActiveStreamSheet() {
+  return streamSheets.find(sheet => sheet.id === activeStreamSheetId);
+}
+
+async function loadStreamSheets() {
+  const wrapper = $('stream-table-wrapper');
+  if (!wrapper) return;
+
+  wrapper.textContent = 'Загружаем таблицы…';
+
+  const { data, error } = await supabaseClient
+    .from('stream_sheets')
+    .select('*')
+    .order('position', { ascending: true });
+
+  if (error) {
+    wrapper.textContent = 'Ошибка загрузки таблиц: ' + error.message;
+    return;
+  }
+
+  streamSheets = data || [];
+
+  if (!streamSheets.length) {
+    wrapper.textContent = 'Пока нет листов. Нажми +, чтобы создать первый.';
+    renderStreamTabs();
+    return;
+  }
+
+  if (!streamSheets.some(sheet => sheet.id === activeStreamSheetId)) {
+    activeStreamSheetId = streamSheets[0].id;
+  }
+
+  renderStreamSheets();
+}
+
+function renderStreamSheets() {
+  renderStreamTabs();
+
+  const wrapper = $('stream-table-wrapper');
+  const sheet = getActiveStreamSheet();
+
+  if (!sheet) {
+    wrapper.textContent = 'Выбери или создай лист.';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.className = 'stream-table';
+
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+
+  const numberHeader = document.createElement('th');
+  numberHeader.className = 'stream-row-number';
+  numberHeader.textContent = '№';
+  headerRow.appendChild(numberHeader);
+
+  (sheet.columns || []).forEach((column, index) => {
+    const th = document.createElement('th');
+    th.textContent = column.name || `Столбец ${index + 1}`;
+    th.style.width = `${column.width || 160}px`;
+    th.addEventListener('click', () => {
+      selectedStreamColumn = index;
+      selectedStreamRow = null;
+      renderStreamSheets();
+    });
+
+    if (selectedStreamColumn === index) {
+      th.style.background = '#dce8f8';
+    }
+
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+
+  (sheet.rows || []).forEach((row, rowIndex) => {
+    const tr = document.createElement('tr');
+
+    const numberCell = document.createElement('td');
+    numberCell.className = 'stream-row-number';
+    numberCell.textContent = rowIndex + 1;
+    numberCell.addEventListener('click', () => {
+      selectedStreamRow = rowIndex;
+      selectedStreamColumn = null;
+      renderStreamSheets();
+    });
+
+    if (selectedStreamRow === rowIndex) {
+      numberCell.style.background = '#dce8f8';
+    }
+
+    tr.appendChild(numberCell);
+
+    (sheet.columns || []).forEach((column, columnIndex) => {
+      const td = document.createElement('td');
+      td.textContent = row[columnIndex] ?? '';
+
+      if (isAdmin()) {
+        td.addEventListener('dblclick', () => {
+          td.contentEditable = 'true';
+          td.focus();
+        });
+
+        td.addEventListener('blur', async () => {
+          if (td.contentEditable !== 'true') return;
+          td.contentEditable = 'false';
+
+          sheet.rows[rowIndex][columnIndex] = td.textContent;
+          await saveStreamSheet(sheet);
+        });
+
+        td.addEventListener('keydown', event => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            td.blur();
+          }
+        });
+      }
+
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrapper.replaceChildren(table);
+
+  const admin = isAdmin();
+  $('stream-toolbar').hidden = !admin;
+  $('add-stream-sheet').hidden = !admin;
+}
+
+function renderStreamTabs() {
+  const tabs = $('stream-tabs');
+  if (!tabs) return;
+
+  tabs.replaceChildren();
+
+  streamSheets.forEach(sheet => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'stream-tab';
+    button.textContent = sheet.name;
+    if (sheet.id === activeStreamSheetId) {
+      button.classList.add('active');
+    }
+
+    button.addEventListener('click', () => {
+      activeStreamSheetId = sheet.id;
+      selectedStreamRow = null;
+      selectedStreamColumn = null;
+      renderStreamSheets();
+    });
+
+    if (isAdmin()) {
+      button.addEventListener('dblclick', async () => {
+        const name = prompt('Новое название листа:', sheet.name);
+        if (!name || !name.trim()) return;
+
+        sheet.name = name.trim();
+        await saveStreamSheet(sheet);
+        renderStreamSheets();
+      });
+    }
+
+    tabs.appendChild(button);
+  });
+}
+
+async function saveStreamSheet(sheet) {
+  if (!isAdmin()) return;
+
+  const { error } = await supabaseClient
+    .from('stream_sheets')
+    .update({
+      name: sheet.name,
+      columns: sheet.columns,
+      rows: sheet.rows,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', sheet.id);
+
+  if (error) {
+    alert('Не удалось сохранить таблицу: ' + error.message);
+  }
+}
+
+async function addStreamSheet() {
+  if (!isAdmin()) return;
+
+  const name = prompt('Название нового листа:', `Лист ${streamSheets.length + 1}`);
+  if (!name || !name.trim()) return;
+
+  const { data, error } = await supabaseClient
+    .from('stream_sheets')
+    .insert({
+      name: name.trim(),
+      position: streamSheets.length,
+      columns: [
+        { id: crypto.randomUUID(), name: 'Название', width: 200 },
+        { id: crypto.randomUUID(), name: 'Ссылка', width: 260 },
+        { id: crypto.randomUUID(), name: 'Примечание', width: 200 }
+      ],
+      rows: []
+    })
+    .select()
+    .single();
+
+  if (error) {
+    alert('Не удалось создать лист: ' + error.message);
+    return;
+  }
+
+  streamSheets.push(data);
+  activeStreamSheetId = data.id;
+  renderStreamSheets();
+}
+
+async function deleteStreamSheet() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet) return;
+
+  if (streamSheets.length <= 1) {
+    alert('Нельзя удалить последний лист.');
+    return;
+  }
+
+  if (!confirm(`Удалить лист «${sheet.name}»? Это действие нельзя отменить.`)) return;
+
+  const { error } = await supabaseClient
+    .from('stream_sheets')
+    .delete()
+    .eq('id', sheet.id);
+
+  if (error) {
+    alert('Не удалось удалить лист: ' + error.message);
+    return;
+  }
+
+  streamSheets = streamSheets.filter(item => item.id !== sheet.id);
+  activeStreamSheetId = streamSheets[0].id;
+  renderStreamSheets();
+}
+
+function addStreamRow() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet) return;
+
+  sheet.rows.push((sheet.columns || []).map(() => ''));
+  saveStreamSheet(sheet);
+  selectedStreamRow = sheet.rows.length - 1;
+  renderStreamSheets();
+}
+
+function deleteStreamRow() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet || selectedStreamRow === null) {
+    alert('Сначала нажми на номер строки, которую нужно удалить.');
+    return;
+  }
+
+  if (!confirm('Удалить выбранную строку?')) return;
+
+  sheet.rows.splice(selectedStreamRow, 1);
+  selectedStreamRow = null;
+  saveStreamSheet(sheet);
+  renderStreamSheets();
+}
+
+function addStreamColumn() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet) return;
+
+  const name = prompt('Название нового столбца:', 'Новый столбец');
+  if (!name || !name.trim()) return;
+
+  sheet.columns.push({
+    id: crypto.randomUUID(),
+    name: name.trim(),
+    width: 180
+  });
+
+  sheet.rows.forEach(row => row.push(''));
+  saveStreamSheet(sheet);
+  renderStreamSheets();
+}
+
+function renameStreamColumn() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet || selectedStreamColumn === null) {
+    alert('Сначала нажми на заголовок столбца.');
+    return;
+  }
+
+  const column = sheet.columns[selectedStreamColumn];
+  const name = prompt('Новое название столбца:', column.name);
+  if (!name || !name.trim()) return;
+
+  column.name = name.trim();
+  saveStreamSheet(sheet);
+  renderStreamSheets();
+}
+
+function deleteStreamColumn() {
+  if (!isAdmin()) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet || selectedStreamColumn === null) {
+    alert('Сначала нажми на заголовок столбца.');
+    return;
+  }
+
+  if (sheet.columns.length <= 1) {
+    alert('В таблице должен остаться хотя бы один столбец.');
+    return;
+  }
+
+  if (!confirm('Удалить выбранный столбец и его данные?')) return;
+
+  sheet.columns.splice(selectedStreamColumn, 1);
+  sheet.rows.forEach(row => row.splice(selectedStreamColumn, 1));
+  selectedStreamColumn = null;
+
+  saveStreamSheet(sheet);
+  renderStreamSheets();
+}
+
+function parseStreamCSV(text) {
+  const result = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (char === '"' && quoted && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      row.push(cell);
+      cell = '';
+    } else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      if (row.some(value => value !== '')) result.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += char;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(value => value !== '')) result.push(row);
+
+  return result;
+}
+
+async function importStreamCSV(file) {
+  if (!isAdmin() || !file) return;
+
+  const sheet = getActiveStreamSheet();
+  if (!sheet) return;
+
+  const text = await file.text();
+  const parsed = parseStreamCSV(text.replace(/^\uFEFF/, ''));
+
+  if (!parsed.length) {
+    alert('CSV-файл пустой.');
+    return;
+  }
+
+  if (!confirm('Импорт заменит содержимое текущего листа. Продолжить?')) return;
+
+  const headers = parsed[0];
+  const maxColumns = Math.max(...parsed.map(row => row.length));
+
+  sheet.columns = Array.from({ length: maxColumns }, (_, index) => ({
+    id: crypto.randomUUID(),
+    name: (headers[index] || `Столбец ${index + 1}`).trim(),
+    width: 180
+  }));
+
+  sheet.rows = parsed.slice(1).map(row =>
+    Array.from({ length: maxColumns }, (_, index) => row[index] || '')
+  );
+
+  await saveStreamSheet(sheet);
+  renderStreamSheets();
+  alert('CSV успешно импортирован!');
+}
+
+$('add-stream-sheet')?.addEventListener('click', addStreamSheet);
+$('add-stream-row')?.addEventListener('click', addStreamRow);
+$('add-stream-column')?.addEventListener('click', addStreamColumn);
+$('rename-stream-column')?.addEventListener('click', renameStreamColumn);
+$('delete-stream-column')?.addEventListener('click', deleteStreamColumn);
+$('delete-stream-row')?.addEventListener('click', deleteStreamRow);
+$('import-stream-csv')?.addEventListener('click', () => $('stream-csv-file').click());
+
+$('stream-csv-file')?.addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (file) await importStreamCSV(file);
+});
+
+// Добавляем две кнопки управления листами в панель.
+const streamToolbar = $('stream-toolbar');
+if (streamToolbar) {
+  const renameSheetButton = document.createElement('button');
+  renameSheetButton.type = 'button';
+  renameSheetButton.textContent = 'Переименовать лист';
+  renameSheetButton.addEventListener('click', async () => {
+    const sheet = getActiveStreamSheet();
+    if (!sheet || !isAdmin()) return;
+
+    const name = prompt('Новое название листа:', sheet.name);
+    if (!name || !name.trim()) return;
+
+    sheet.name = name.trim();
+    await saveStreamSheet(sheet);
+    renderStreamSheets();
+  });
+
+  const deleteSheetButton = document.createElement('button');
+  deleteSheetButton.type = 'button';
+  deleteSheetButton.textContent = 'Удалить лист';
+  deleteSheetButton.addEventListener('click', deleteStreamSheet);
+
+  streamToolbar.append(renameSheetButton, deleteSheetButton);
+}
+
+/* ===== РЕДАКТОР ЗАПИСЕЙ СТРИМОВ: КОНЕЦ ===== */
+
+
 // Восстановление сессии и проверка точного UUID администратора.
 async function initialize() {
   const { data, error } = await supabaseClient.auth.getSession();
@@ -587,13 +1049,17 @@ async function initialize() {
   // Перенос старых записей выполняется только после входа администратора,
   // поскольку публичным посетителям запрещено добавлять строки в таблицу.
   if (isAdmin()) await migrateLegacyPostsIfEmpty();
-  await Promise.all([loadPosts(), loadGallery()]);
+  await Promise.all([loadPosts(), loadGallery(), loadStreamSheets()]);
 }
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
+ Promise.resolve().then(() =>
+  Promise.all([loadPosts(), loadGallery(), loadStreamSheets()])
+);
   const sessionUser = session?.user ?? null;
   currentUser = sessionUser?.id === ADMIN_UID ? sessionUser : null;
   updateAdminInterface();
+  loadStreamSheets();
   // Перезагрузка после смены сессии нужна, чтобы черновики не оставались видны после выхода.
   if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') {
     Promise.resolve().then(() => Promise.all([loadPosts(), loadGallery()]));
