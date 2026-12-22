@@ -823,3 +823,108 @@ main {
 /* ===== КОНЕЦ ПОДВАЛА ===== */
 
 
+/* ===== РАСПОЛОЖЕНИЕ НОВОГОДНЕЙ ШАПКИ ===== */
+
+.winter-header-content.new-year-header-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+}
+
+/* Таймер слева */
+
+.new-year-header-layout .new-year-widget {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 10px 0;
+    width: 100%;
+}
+
+.new-year-header-layout #new-year-countdown h2 {
+    font-size: 17px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.new-year-header-layout .countdown-timer {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+/* Заголовок и часы по центру */
+
+.new-year-header-layout .header-center {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: center;
+    min-width: 0;
+}
+
+.new-year-header-layout .header-center h1 {
+    text-align: center;
+}
+
+/* Ёлочка справа */
+
+.new-year-header-layout .christmas-tree {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    position: static;
+    margin: 0;
+}
+
+/* Поздравление после наступления Нового года */
+
+#new-year-greeting {
+    width: 100%;
+    text-align: center;
+}
+
+#new-year-greeting h2 {
+    font-size: clamp(32px, 6vw, 58px);
+    font-weight: 900;
+    color: #e00000;
+    text-align: center;
+    margin: 20px 0;
+}
+
+#new-year-greeting img {
+    display: block;
+    width: 180px;
+    max-width: 60%;
+    height: auto;
+    margin: 15px auto;
+}
+
+/* Мобильная версия */
+
+@media (max-width: 700px) {
+    .winter-header-content.new-year-header-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .new-year-header-layout .header-center {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .new-year-header-layout .new-year-widget {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: 280px;
+        margin: 10px auto;
+    }
+
+    .new-year-header-layout .christmas-tree {
+        grid-column: 1;
+        grid-row: 3;
+    }
+}
+
+/* ===== КОНЕЦ НОВОГОДНЕЙ ШАПКИ ===== */
+
+
