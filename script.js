@@ -681,7 +681,7 @@ setInterval(updateEkaterinburgClock, 1000);
         const minutes = Math.floor((difference / (1000 * 60)) % 60);
         const seconds = Math.floor((difference / 1000) % 60);
 
-        document.getElementById('ny-days').textContent = String(days).padStart(3, '0');
+        document.getElementById('ny-days').textContent = days;
         document.getElementById('ny-hours').textContent = String(hours).padStart(2, '0');
         document.getElementById('ny-minutes').textContent = String(minutes).padStart(2, '0');
         document.getElementById('ny-seconds').textContent = String(seconds).padStart(2, '0');
