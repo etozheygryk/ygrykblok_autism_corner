@@ -653,3 +653,42 @@ setInterval(updateEkaterinburgClock, 1000);
 })();
 
 /* ===== НОВОГОДНИЙ СНЕГОПАД: КОНЕЦ ===== */
+
+
+/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: НАЧАЛО ===== */
+
+(function newYearCountdown() {
+    // 1 января 2027, 00:00 по Екатеринбургу (UTC+5)
+    const newYearDate = new Date('2027-01-01T00:00:00+05:00');
+
+    const countdown = document.getElementById('new-year-countdown');
+    const greeting = document.getElementById('new-year-greeting');
+
+    if (!countdown || !greeting) return;
+
+    function updateCountdown() {
+        const now = new Date();
+        const difference = newYearDate.getTime() - now.getTime();
+
+        if (difference <= 0) {
+            countdown.hidden = true;
+            greeting.hidden = false;
+            return;
+        }
+
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((difference / (1000 * 60)) % 60);
+        const seconds = Math.floor((difference / 1000) % 60);
+
+        document.getElementById('ny-days').textContent = String(days).padStart(3, '0');
+        document.getElementById('ny-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('ny-minutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('ny-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+})();
+
+/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
