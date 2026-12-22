@@ -1,84 +1,380 @@
-// Supabase: публичный URL проекта и Publishable key.
-// Publishable key разрешено использовать в браузере при настроенных RLS-политиках.
+// Supabase: публичный publishable key предназначен для браузера.
+// Защита данных обеспечивается RLS-политиками в Supabase, а не скрытием элементов интерфейса.
 const SUPABASE_URL = 'https://ssygtfwvwipriktrftfy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zp5GSxV8xJBxHg1Q3Z82FQ_ZoncKrm2';
+const ADMIN_UID = '47ed1e95-e9c6-44b9-8221-87ffedf4e26f';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
 
-// Навигация между разделами
-const navButtons = document.querySelectorAll('.nav-btn');
-const sections = document.querySelectorAll('.section');
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let editingPostId = null;
 
-navButtons.forEach((button) => {
+// Навигация
+document.querySelectorAll('.nav-btn').forEach((button) => {
   button.addEventListener('click', () => {
-    navButtons.forEach((item) => item.classList.remove('active'));
-    sections.forEach((section) => section.classList.remove('active'));
-
+    document.querySelectorAll('.nav-btn').forEach((item) => item.classList.remove('active'));
+    document.querySelectorAll('.section').forEach((section) => section.classList.remove('active'));
     button.classList.add('active');
-    document.getElementById(button.dataset.section).classList.add('active');
+    $(button.dataset.section).classList.add('active');
 
-    if (button.dataset.section === 'gallery') {
-      loadGallery();
-    }
+    if (button.dataset.section === 'gallery') loadGallery();
+    if (button.dataset.section === 'blog') loadPosts();
   });
 });
 
-// Записи блога
-const posts = [
-{
-    date: '22 декабря 2026, 02:01 (ЕКБ)',
-    text: 'Не удержался и прямо сейчас добавил описание к картинкам в разделе "Галерея"!'
+// Вход открывается только по секретному для обычного интерфейса сочетанию клавиш.
+// Даже если другой пользователь войдёт в Supabase, права администратора ему не выдаются.
+document.addEventListener('keydown', (event) => {
+  if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'a') {
+    event.preventDefault();
+    if (isAdmin()) return;
+    $('login-modal').hidden = false;
+    $('login-email').focus();
+  }
+});
+
+$('close-login').addEventListener('click', closeLogin);
+$('login-modal').addEventListener('click', (event) => {
+  if (event.target === $('login-modal')) closeLogin();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeLogin();
+});
+
+function closeLogin() {
+  $('login-modal').hidden = true;
+  $('login-message').textContent = '';
+}
+
+function isAdmin() {
+  return Boolean(currentUser && currentUser.id === ADMIN_UID);
+}
+
+function showGalleryMessage(message, isError = false) {
+  $('gallery-message').textContent = message;
+  $('gallery-message').style.color = isError ? '#a32626' : '#276b35';
+}
+
+function showBlogMessage(message, isError = false) {
+  $('blog-message').textContent = message;
+  $('blog-message').style.color = isError ? '#a32626' : '#276b35';
+}
+
+function updateAdminInterface() {
+  const admin = isAdmin();
+  $('blog-admin').hidden = !admin;
+  $('admin-area').hidden = !admin;
+  if (!admin) {
+    $('login-modal').hidden = true;
+    resetPostEditor();
+  }
+}
+
+// Старые три записи автоматически переносятся в Supabase только если таблица пуста.
+// Даты приведены к UTC с учётом указанного в старых записях времени Екатеринбурга (UTC+5).
+const legacyPosts = [
+  {
+    title: 'Обновление галереи',
+    content: '<p>Не удержался и прямо сейчас добавил описание к картинкам в разделе "Галерея"!</p>',
+    created_at: '2026-12-21T21:01:00.000Z',
+    published: true
   },
   {
-    date: '22 декабря 2026',
-    text: 'Наступил новый день (по ЕКБ, GMT+05) и я добавил раздел "Галерея"! Возможно, это будет выглядить сыровато, но это уже топ! Могу заливать картинки на хостинг и они отображаются в специальном разделе. Скоро попробую добавить картинки и в блоге, прям тут. Но это скоро.... Как говорится: "Следите за обновлениями!" А, ещё: Добавил иконку смайлика ebalo на вкладке. Днём добавлю подписи к картинкам в "Галерее". Пост выложил где-то в 00:30 по ЕКБ. Со следующего поста буду добавлять ещё и время.'
+    title: 'Добавлен раздел «Галерея»',
+    content: '<p>Наступил новый день (по ЕКБ, GMT+05) и я добавил раздел "Галерея"! Возможно, это будет выглядить сыровато, но это уже топ! Могу заливать картинки на хостинг и они отображаются в специальном разделе. Скоро попробую добавить картинки и в блоге, прям тут. Но это скоро.... Как говорится: "Следите за обновлениями!" А, ещё: Добавил иконку смайлика ebalo на вкладке. Днём добавлю подписи к картинкам в "Галерее". Пост выложил где-то в 00:30 по ЕКБ. Со следующего поста буду добавлять ещё и время.</p>',
+    created_at: '2026-12-21T19:30:00.000Z',
+    published: true
   },
   {
-    date: '21 декабря 2026',
-    text: 'Ухожу с телеграма. Создаю САЙТ. Ждите обновлений, пока первая версия сайта такая. Примитивная, но мне нравится - ничем не перегружена, рекламы нет и прочего. Обновлять, конечно же, буду. Ну в телеге я буду постить иногда что-то, просто решил сделать сайт с некоторыми разделами. Нужно будет добавить: Ссылки на меня, возможность добавления картинок и хуё моё. Постараюсь починить страницу с отображением плеера Твичта и чата справа.'
+    title: 'Я создаю сайт',
+    content: '<p>Ухожу с телеграма. Создаю САЙТ. Ждите обновлений, пока первая версия сайта такая. Примитивная, но мне нравится - ничем не перегружена, рекламы нет и прочего. Обновлять, конечно же, буду. Ну в телеге я буду постить иногда что-то, просто решил сделать сайт с некоторыми разделами. Нужно будет добавить: Ссылки на меня, возможность добавления картинок и хуё моё. Постараюсь починить страницу с отображением плеера Твичта и чата справа.</p>',
+    created_at: '2026-12-20T19:00:00.000Z',
+    published: true
   }
 ];
 
-const postsContainer = document.getElementById('posts');
+async function migrateLegacyPostsIfEmpty() {
+  const { count, error } = await supabaseClient
+    .from('posts')
+    .select('id', { count: 'exact', head: true });
 
-posts.forEach((post) => {
-  const postElement = document.createElement('article');
-  postElement.className = 'post';
+  if (error) {
+    console.error('Проверка старых публикаций:', error.message);
+    return;
+  }
+  if (count === 0) {
+    const { error: insertError } = await supabaseClient.from('posts').insert(legacyPosts);
+    if (insertError) console.error('Перенос старых публикаций:', insertError.message);
+  }
+}
 
-  const dateElement = document.createElement('div');
-  dateElement.className = 'post-date';
-  dateElement.textContent = post.date;
+function formatPostDate(value) {
+  const date = new Date(value);
+  const datePart = date.toLocaleDateString('ru-RU', {
+    timeZone: 'Asia/Yekaterinburg',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+  const timePart = date.toLocaleTimeString('ru-RU', {
+    timeZone: 'Asia/Yekaterinburg',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  // У третьей старой записи в исходнике было указано только число, без времени.
+  return timePart === '00:00' ? datePart : `${datePart}, ${timePart} (ЕКБ)`;
+}
 
-  const textElement = document.createElement('div');
-  textElement.className = 'post-text';
-  textElement.textContent = post.text;
+function safeHtml(html) {
+  if (window.DOMPurify) {
+    return DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true },
+      ADD_ATTR: ['target', 'rel']
+    });
+  }
+  // Без DOMPurify показываем содержимое как обычный текст, не исполняя HTML.
+  const escaped = document.createElement('div');
+  escaped.textContent = html;
+  return escaped.innerHTML;
+}
 
-  postElement.append(dateElement, textElement);
-  postsContainer.appendChild(postElement);
+async function loadPosts() {
+  const container = $('posts');
+  container.textContent = 'Загружаем публикации…';
+
+  const { data, error } = await supabaseClient
+    .from('posts')
+    .select('id, title, content, image_url, created_at, published')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.textContent = 'Не удалось загрузить блог: ' + error.message;
+    return;
+  }
+
+  container.replaceChildren();
+  const visiblePosts = (data || []).filter((post) => post.published || isAdmin());
+
+  if (visiblePosts.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'gallery-empty';
+    empty.textContent = 'Пока здесь нет публикаций.';
+    container.appendChild(empty);
+  }
+
+  visiblePosts.forEach((post) => {
+    const article = document.createElement('article');
+    article.className = 'post';
+
+    const heading = document.createElement('h3');
+    heading.className = 'post-title';
+    heading.textContent = post.title;
+
+    const date = document.createElement('div');
+    date.className = 'post-date';
+    date.textContent = formatPostDate(post.created_at) + (post.published ? '' : ' · Черновик');
+
+    const content = document.createElement('div');
+    content.className = 'post-text';
+    content.innerHTML = safeHtml(post.content || '');
+
+    article.append(heading, date, content);
+
+    if (isAdmin()) {
+      const actions = document.createElement('div');
+      actions.className = 'post-admin-actions';
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'secondary-btn';
+      edit.textContent = 'Редактировать';
+      edit.addEventListener('click', () => editPost(post));
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'delete-btn';
+      remove.textContent = 'Удалить';
+      remove.addEventListener('click', () => deletePost(post));
+
+      actions.append(edit, remove);
+      article.appendChild(actions);
+    }
+
+    container.appendChild(article);
+  });
+
+  if (isAdmin()) renderAdminPostList(data || []);
+}
+
+function renderAdminPostList(posts) {
+  const list = $('admin-post-list');
+  list.replaceChildren();
+
+  if (!posts.length) {
+    list.textContent = 'Публикаций пока нет.';
+    return;
+  }
+
+  posts.forEach((post) => {
+    const row = document.createElement('div');
+    row.className = 'admin-post-row';
+
+    const name = document.createElement('span');
+    name.textContent = `${post.title} — ${post.published ? 'опубликовано' : 'черновик'}`;
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'secondary-btn';
+    edit.textContent = 'Открыть';
+    edit.addEventListener('click', () => editPost(post));
+
+    row.append(name, edit);
+    list.appendChild(row);
+  });
+}
+
+function resetPostEditor() {
+  if (!$('post-form')) return;
+  $('post-form').reset();
+  $('post-content').innerHTML = '';
+  editingPostId = null;
+  $('publish-post').textContent = 'Опубликовать';
+  $('cancel-edit').hidden = true;
+}
+
+function editPost(post) {
+  if (!isAdmin()) return;
+  editingPostId = post.id;
+  $('post-title').value = post.title;
+  $('post-content').innerHTML = safeHtml(post.content || '');
+  $('publish-post').textContent = post.published ? 'Сохранить изменения' : 'Опубликовать';
+  $('cancel-edit').hidden = false;
+  $('blog-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('post-title').focus();
+}
+
+$('cancel-edit').addEventListener('click', resetPostEditor);
+
+async function savePost(published) {
+  if (!isAdmin()) {
+    showBlogMessage('Нет прав администратора.', true);
+    return;
+  }
+
+  const title = $('post-title').value.trim();
+  const rawContent = $('post-content').innerHTML.trim();
+  const content = safeHtml(rawContent);
+
+  if (!title || !content || content === '<br>') {
+    showBlogMessage('Добавь заголовок и текст публикации.', true);
+    return;
+  }
+
+  const payload = {
+    title,
+    content,
+    published
+  };
+
+  let result;
+  if (editingPostId) {
+    result = await supabaseClient.from('posts').update(payload).eq('id', editingPostId);
+  } else {
+    result = await supabaseClient.from('posts').insert(payload);
+  }
+
+  if (result.error) {
+    showBlogMessage('Не удалось сохранить публикацию: ' + result.error.message, true);
+    return;
+  }
+
+  showBlogMessage(published ? 'Публикация сохранена и опубликована.' : 'Черновик сохранён.');
+  resetPostEditor();
+  await loadPosts();
+}
+
+$('post-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await savePost(true);
+});
+$('save-draft').addEventListener('click', () => savePost(false));
+
+document.querySelectorAll('.editor-toolbar [data-command]').forEach((button) => {
+  button.addEventListener('click', () => {
+    $('post-content').focus();
+    document.execCommand(button.dataset.command, false, null);
+  });
 });
 
-// Галерея Supabase
-const loginForm = document.getElementById('login-form');
-const uploadForm = document.getElementById('upload-form');
-const logoutButton = document.getElementById('logout-btn');
-const adminControls = document.getElementById('admin-controls');
-const galleryGrid = document.getElementById('gallery-grid');
-const galleryMessage = document.getElementById('gallery-message');
+$('insert-link').addEventListener('click', () => {
+  const url = window.prompt('Вставь адрес ссылки (https://...)');
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+    $('post-content').focus();
+    document.execCommand('createLink', false, parsed.href);
+  } catch {
+    showBlogMessage('Нужна корректная ссылка, начинающаяся с http:// или https://.', true);
+  }
+});
 
-function showMessage(message, isError = false) {
-  galleryMessage.textContent = message;
-  galleryMessage.style.color = isError ? '#a32626' : '#276b35';
+$('insert-image').addEventListener('click', () => $('post-image-file').click());
+$('post-image-file').addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file || !isAdmin()) return;
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+    showBlogMessage('Можно добавлять JPG, PNG, WEBP и GIF.', true);
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showBlogMessage('Размер изображения не должен превышать 10 МБ.', true);
+    return;
+  }
+
+  showBlogMessage('Загружаю изображение…');
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `blog/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+  const { error } = await supabaseClient.storage.from('blog-images').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type
+  });
+
+  if (error) {
+    showBlogMessage('Не удалось загрузить изображение: ' + error.message, true);
+    return;
+  }
+
+  const { data } = supabaseClient.storage.from('blog-images').getPublicUrl(path);
+  $('post-content').focus();
+  document.execCommand('insertHTML', false,
+    `<p><img src="${data.publicUrl}" alt="${safeName.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" loading="lazy"></p>`);
+  showBlogMessage('Изображение добавлено в публикацию.');
+});
+
+async function deletePost(post) {
+  if (!isAdmin()) return;
+  if (!window.confirm(`Удалить публикацию «${post.title}»?`)) return;
+
+  const { error } = await supabaseClient.from('posts').delete().eq('id', post.id);
+  if (error) {
+    showBlogMessage('Не удалось удалить публикацию: ' + error.message, true);
+    return;
+  }
+  showBlogMessage('Публикация удалена.');
+  if (editingPostId === post.id) resetPostEditor();
+  await loadPosts();
 }
 
-function updateAdminInterface(user) {
-  loginForm.hidden = Boolean(user);
-  adminControls.hidden = !user;
-}
-
+// Галерея Supabase — используется существующая таблица gallery и bucket gallery.
 async function loadGallery() {
+  const galleryGrid = $('gallery-grid');
   galleryGrid.textContent = 'Загружаем галерею…';
 
   const { data, error } = await supabaseClient
@@ -92,7 +388,6 @@ async function loadGallery() {
   }
 
   galleryGrid.replaceChildren();
-
   if (!data || data.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'gallery-empty';
@@ -101,14 +396,8 @@ async function loadGallery() {
     return;
   }
 
-  const { data: authData } = await supabaseClient.auth.getUser();
-  const isAdmin = Boolean(authData.user);
-
   data.forEach((item) => {
-    const { data: publicUrlData } = supabaseClient.storage
-      .from('gallery')
-      .getPublicUrl(item.file_path);
-
+    const { data: publicUrlData } = supabaseClient.storage.from('gallery').getPublicUrl(item.file_path);
     const card = document.createElement('div');
     card.className = 'gallery-card';
 
@@ -117,26 +406,21 @@ async function loadGallery() {
     image.alt = item.file_name || 'Изображение из галереи';
     image.loading = 'lazy';
     image.addEventListener('click', () => window.open(publicUrlData.publicUrl, '_blank', 'noopener'));
-
     card.appendChild(image);
 
-// Название фотографии
-if (item.title) {
-  const title = document.createElement('h3');
-  title.className = 'gallery-title';
-  title.textContent = item.title;
-  card.appendChild(title);
-}
-
-// Описание фотографии
-if (item.description) {
-  const description = document.createElement('p');
-  description.className = 'gallery-description';
-  description.textContent = item.description;
-  card.appendChild(description);
-}
-
-    if (isAdmin) {
+    if (item.title) {
+      const title = document.createElement('h3');
+      title.className = 'gallery-title';
+      title.textContent = item.title;
+      card.appendChild(title);
+    }
+    if (item.description) {
+      const description = document.createElement('p');
+      description.className = 'gallery-description';
+      description.textContent = item.description;
+      card.appendChild(description);
+    }
+    if (isAdmin()) {
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
       deleteButton.className = 'delete-btn';
@@ -144,120 +428,107 @@ if (item.description) {
       deleteButton.addEventListener('click', () => deleteImage(item));
       card.appendChild(deleteButton);
     }
-
     galleryGrid.appendChild(card);
   });
 }
 
-loginForm.addEventListener('submit', async (event) => {
+$('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  showMessage('Выполняется вход…');
+  $('login-message').textContent = 'Выполняется вход…';
 
-  const email = document.getElementById('login-email').value.trim();
-  const password = document.getElementById('login-password').value;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  const email = $('login-email').value.trim();
+  const password = $('login-password').value;
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
   if (error) {
-    showMessage('Не удалось войти: ' + error.message, true);
+    $('login-message').textContent = 'Не удалось войти: ' + error.message;
     return;
   }
 
-  loginForm.reset();
-  showMessage('Вход выполнен.');
-  const { data } = await supabaseClient.auth.getUser();
-  updateAdminInterface(data.user);
-  await loadGallery();
+  if (data.user?.id !== ADMIN_UID) {
+    await supabaseClient.auth.signOut();
+    $('login-message').textContent = 'Этот аккаунт не является администратором.';
+    return;
+  }
+
+  currentUser = data.user;
+  $('login-form').reset();
+  closeLogin();
+  updateAdminInterface();
+  showGalleryMessage('Вход администратора выполнен.');
+  await migrateLegacyPostsIfEmpty();
+  await Promise.all([loadPosts(), loadGallery()]);
 });
 
-logoutButton.addEventListener('click', async () => {
+$('logout-btn').addEventListener('click', async () => {
   const { error } = await supabaseClient.auth.signOut();
-
   if (error) {
-    showMessage('Ошибка выхода: ' + error.message, true);
+    showGalleryMessage('Ошибка выхода: ' + error.message, true);
     return;
   }
-
-  updateAdminInterface(null);
-  showMessage('Вы вышли из аккаунта.');
-  await loadGallery();
+  currentUser = null;
+  updateAdminInterface();
+  showGalleryMessage('Вы вышли из аккаунта.');
+  await Promise.all([loadPosts(), loadGallery()]);
 });
 
-uploadForm.addEventListener('submit', async (event) => {
+$('upload-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!isAdmin()) return;
 
-  const files = Array.from(document.getElementById('image-files').files || []);
-  if (files.length === 0) {
-    showMessage('Сначала выбери изображения.', true);
+  const files = Array.from($('image-files').files || []);
+  if (!files.length) {
+    showGalleryMessage('Сначала выбери изображения.', true);
     return;
   }
 
   for (const file of files) {
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
-      showMessage('Можно загружать только JPG, PNG, WEBP и GIF.', true);
+      showGalleryMessage('Можно загружать только JPG, PNG, WEBP и GIF.', true);
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      showMessage('Файл "' + file.name + '" больше лимита 10 МБ.', true);
+      showGalleryMessage(`Файл "${file.name}" больше лимита 10 МБ.`, true);
       return;
     }
   }
 
-  const { data: authData } = await supabaseClient.auth.getUser();
-  if (!authData.user) {
-    showMessage('Сначала войди в аккаунт администратора.', true);
-    return;
-  }
-
-  const submitButton = uploadForm.querySelector('button[type="submit"]');
+  const submitButton = $('upload-form').querySelector('button[type="submit"]');
   submitButton.disabled = true;
-
   let uploadedCount = 0;
 
   try {
     for (const file of files) {
-      showMessage('Загрузка: ' + file.name);
-
+      showGalleryMessage('Загрузка: ' + file.name);
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const filePath = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
 
-      const { error: uploadError } = await supabaseClient.storage
-        .from('gallery')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: false,
-          contentType: file.type
-        });
+      const { error: uploadError } = await supabaseClient.storage.from('gallery').upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type
+      });
+      if (uploadError) throw new Error('Не удалось загрузить "' + file.name + '": ' + uploadError.message);
 
-      if (uploadError) {
-        throw new Error('Не удалось загрузить "' + file.name + '": ' + uploadError.message);
-      }
-
-      const { error: insertError } = await supabaseClient
-  .from('gallery')
-  .insert({
-    file_name: file.name,
-    file_path: filePath,
-    title: document.getElementById('image-title').value.trim(),
-    description: document.getElementById('image-description').value.trim()
-  });
+      const { error: insertError } = await supabaseClient.from('gallery').insert({
+        file_name: file.name,
+        file_path: filePath,
+        title: $('image-title').value.trim(),
+        description: $('image-description').value.trim()
+      });
 
       if (insertError) {
         await supabaseClient.storage.from('gallery').remove([filePath]);
         throw new Error('Файл загружен, но запись не создана: ' + insertError.message);
       }
-
       uploadedCount += 1;
     }
 
-    uploadForm.reset();
-    showMessage('Готово! Загружено изображений: ' + uploadedCount + '.');
+    $('upload-form').reset();
+    showGalleryMessage('Готово! Загружено изображений: ' + uploadedCount + '.');
     await loadGallery();
   } catch (error) {
-    showMessage(error.message, true);
+    showGalleryMessage(error.message, true);
     await loadGallery();
   } finally {
     submitButton.disabled = false;
@@ -265,45 +536,54 @@ uploadForm.addEventListener('submit', async (event) => {
 });
 
 async function deleteImage(item) {
-  const confirmed = window.confirm('Удалить изображение "' + item.file_name + '"?');
-  if (!confirmed) return;
+  if (!isAdmin()) return;
+  if (!window.confirm('Удалить изображение "' + item.file_name + '"?')) return;
 
-  showMessage('Удаляем изображение…');
-
-  const { error: storageError } = await supabaseClient.storage
-    .from('gallery')
-    .remove([item.file_path]);
-
+  showGalleryMessage('Удаляем изображение…');
+  const { error: storageError } = await supabaseClient.storage.from('gallery').remove([item.file_path]);
   if (storageError) {
-    showMessage('Не удалось удалить файл: ' + storageError.message, true);
+    showGalleryMessage('Не удалось удалить файл: ' + storageError.message, true);
     return;
   }
 
-  const { error: rowError } = await supabaseClient
-    .from('gallery')
-    .delete()
-    .eq('id', item.id);
-
+  const { error: rowError } = await supabaseClient.from('gallery').delete().eq('id', item.id);
   if (rowError) {
-    showMessage('Файл удалён, но запись в таблице не удалена: ' + rowError.message, true);
+    showGalleryMessage('Файл удалён, но запись не удалена: ' + rowError.message, true);
     return;
   }
 
-  showMessage('Изображение удалено.');
+  showGalleryMessage('Изображение удалено.');
   await loadGallery();
 }
 
-// Проверяем, не была ли сохранена активная сессия администратора
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    showMessage('Ошибка проверки сессии: ' + error.message, true);
-    return;
+// Восстановление сессии и проверка точного UUID администратора.
+async function initialize() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) console.error('Ошибка проверки сессии:', error.message);
+
+  const sessionUser = data.session?.user ?? null;
+  if (sessionUser && sessionUser.id === ADMIN_UID) {
+    currentUser = sessionUser;
+  } else {
+    currentUser = null;
+    if (sessionUser) await supabaseClient.auth.signOut();
   }
 
-  updateAdminInterface(data.session?.user ?? null);
-  loadGallery();
-});
+  updateAdminInterface();
+  // Перенос старых записей выполняется только после входа администратора,
+  // поскольку публичным посетителям запрещено добавлять строки в таблицу.
+  if (isAdmin()) await migrateLegacyPostsIfEmpty();
+  await Promise.all([loadPosts(), loadGallery()]);
+}
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
-  updateAdminInterface(session?.user ?? null);
+  const sessionUser = session?.user ?? null;
+  currentUser = sessionUser?.id === ADMIN_UID ? sessionUser : null;
+  updateAdminInterface();
+  // Перезагрузка после смены сессии нужна, чтобы черновики не оставались видны после выхода.
+  if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') {
+    Promise.resolve().then(() => Promise.all([loadPosts(), loadGallery()]));
+  }
 });
+
+initialize();
