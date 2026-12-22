@@ -11,15 +11,15 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Игрикблок | Уголок аутистического спектра</h1>
-    <nav>
-      <button class="nav-btn active" data-section="blog">Блог</button>
-      <button class="nav-btn" data-section="twitch">Twitch</button>
-      <button class="nav-btn" data-section="streams">Записи стримов</button>
-      <button class="nav-btn" data-section="gallery">Галерея</button>
-    </nav>
-  </header>
+ <header>
+  <h1>Игрикблок | Уголок аутистического спектра</h1>
+
+  <div class="ekb-clock">
+    <span class="clock-label">Екатеринбургское время:</span>
+    <time id="ekb-clock" aria-label="Текущее время в Екатеринбурге">00:00:00</time>
+  </div>
+
+  <nav>
 
   <main>
     <section id="blog" class="section active">
