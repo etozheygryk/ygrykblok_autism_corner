@@ -928,3 +928,146 @@ main {
 /* ===== КОНЕЦ НОВОГОДНЕЙ ШАПКИ ===== */
 
 
+/* ===== РЕДАКТОР ЗАПИСЕЙ СТРИМОВ ===== */
+
+.stream-sheets {
+    width: 100%;
+    margin-top: 20px;
+    background: #fff;
+    border: 1px solid #c8c8c8;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.stream-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px;
+    background: #f3f3f3;
+    border-bottom: 1px solid #ccc;
+}
+
+.stream-toolbar button,
+#add-stream-sheet {
+    padding: 7px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.stream-toolbar button:hover,
+#add-stream-sheet:hover {
+    background: #e5e5e5;
+}
+
+.stream-table-wrapper {
+    width: 100%;
+    min-height: 250px;
+    max-height: 650px;
+    overflow: auto;
+}
+
+.stream-table {
+    border-collapse: collapse;
+    min-width: 100%;
+    width: max-content;
+    table-layout: fixed;
+    font-size: 14px;
+}
+
+.stream-table th,
+.stream-table td {
+    border: 1px solid #d5d5d5;
+    min-width: 100px;
+    height: 36px;
+    padding: 6px 9px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.stream-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f3f4;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.stream-table td {
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.stream-table td[contenteditable="true"]:focus {
+    outline: 2px solid #4285f4;
+    outline-offset: -2px;
+    background: #fffef2;
+}
+
+.stream-table tr:hover td {
+    background: #f8fbff;
+}
+
+.stream-row-number {
+    width: 42px;
+    min-width: 42px !important;
+    text-align: center !important;
+    background: #f5f5f5 !important;
+    color: #777;
+}
+
+.stream-sheet-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 6px 10px;
+    background: #f3f3f3;
+    border-top: 1px solid #ccc;
+}
+
+#stream-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.stream-tab {
+    padding: 7px 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px 4px 0 0;
+    background: #e8e8e8;
+    cursor: pointer;
+    color: #333;
+}
+
+.stream-tab.active {
+    background: #fff;
+    border-bottom: 2px solid #4285f4;
+    font-weight: bold;
+}
+
+.stream-sheet-tabs button {
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .stream-toolbar {
+        gap: 5px;
+    }
+
+    .stream-toolbar button {
+        font-size: 12px;
+        padding: 7px 9px;
+    }
+
+    .stream-table {
+        font-size: 12px;
+    }
+}
+
