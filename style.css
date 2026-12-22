@@ -629,3 +629,25 @@ main {
     padding: 20px;
   }
 }
+
+/* Екатеринбургские часы */
+.ekb-clock {
+  margin: 8px 0 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+
+.clock-label {
+  opacity: 0.85;
+}
+
+#ekb-clock {
+  font-family: "Courier New", monospace;
+  font-size: 20px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
