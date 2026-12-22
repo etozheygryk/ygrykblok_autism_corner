@@ -601,3 +601,20 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 });
 
 initialize();
+
+// Часы Екатеринбурга
+function updateEkaterinburgClock() {
+  const clock = document.getElementById('ekb-clock');
+  if (!clock) return;
+
+  clock.textContent = new Date().toLocaleTimeString('ru-RU', {
+    timeZone: 'Asia/Yekaterinburg',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
+}
+
+updateEkaterinburgClock();
+setInterval(updateEkaterinburgClock, 1000);
