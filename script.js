@@ -659,7 +659,7 @@ setInterval(updateEkaterinburgClock, 1000);
 
 (function newYearCountdown() {
     // 1 января 2027, 00:00 по Екатеринбургу (UTC+5)
-    const newYearDate = new Date(Date.now() + 10000);
+    const newYearDate = new Date('2027-01-01T00:00:00+05:00');
 
     const countdown = document.getElementById('new-year-countdown');
     const greeting = document.getElementById('new-year-greeting');
