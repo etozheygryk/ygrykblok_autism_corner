@@ -26,16 +26,21 @@ document.querySelectorAll('.nav-btn').forEach((button) => {
   });
 });
 
-// Вход открывается только по секретному для обычного интерфейса сочетанию клавиш.
-// Даже если другой пользователь войдёт в Supabase, права администратора ему не выдаются.
-document.addEventListener('keydown', (event) => {
-  if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'a') {
-    event.preventDefault();
-    if (isAdmin()) return;
+// Вход администратора через адрес #admin
+// Права администратора проверяются отдельно через Supabase.
+
+function handleAdminRoute() {
+  const requested = window.location.hash.toLowerCase() === '#admin';
+
+  if (requested && !isAdmin()) {
     $('login-modal').hidden = false;
     $('login-email').focus();
+  } else {
+    $('login-modal').hidden = true;
   }
-});
+}
+
+window.addEventListener('hashchange', handleAdminRoute);
 
 $('close-login').addEventListener('click', closeLogin);
 $('login-modal').addEventListener('click', (event) => {
