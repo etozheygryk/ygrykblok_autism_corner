@@ -630,6 +630,7 @@ async function loadStreamSheets() {
   renderStreamSheets();
 }
 
+
 function renderStreamSheets() {
   renderStreamTabs();
 
@@ -656,6 +657,7 @@ function renderStreamSheets() {
     const th = document.createElement('th');
     th.textContent = column.name || `Столбец ${index + 1}`;
     th.style.width = `${column.width || 160}px`;
+
     th.addEventListener('click', () => {
       selectedStreamColumn = index;
       selectedStreamRow = null;
@@ -680,6 +682,7 @@ function renderStreamSheets() {
     const numberCell = document.createElement('td');
     numberCell.className = 'stream-row-number';
     numberCell.textContent = rowIndex + 1;
+
     numberCell.addEventListener('click', () => {
       selectedStreamRow = rowIndex;
       selectedStreamColumn = null;
@@ -694,40 +697,37 @@ function renderStreamSheets() {
 
     (sheet.columns || []).forEach((column, columnIndex) => {
       const td = document.createElement('td');
-td.innerHTML = sanitizeStreamCell(row[columnIndex] ?? '');
 
-td.querySelectorAll('a').forEach(link => {
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-});
+      td.innerHTML = sanitizeStreamCell(row[columnIndex] ?? '');
 
-     if (isAdmin()) {
-  td.addEventListener('dblclick', () => {
-    activeStreamCell = td;
-    td.contentEditable = 'true';
-    td.focus();
-  });
+      td.querySelectorAll('a').forEach(link => {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      });
 
-  td.addEventListener('blur', async () => {
-    if (td.contentEditable !== 'true') return;
+      if (isAdmin()) {
+        td.addEventListener('dblclick', () => {
+          activeStreamCell = td;
+          td.contentEditable = 'true';
+          td.focus();
+        });
 
-    td.contentEditable = 'false';
+        td.addEventListener('blur', async () => {
+          if (td.contentEditable !== 'true') return;
 
-    sheet.rows[rowIndex][columnIndex] =
-      sanitizeStreamCell(td.innerHTML);
+          td.contentEditable = 'false';
 
-    await saveStreamSheet(sheet);
+          sheet.rows[rowIndex][columnIndex] =
+            sanitizeStreamCell(td.innerHTML);
 
-    activeStreamCell = null;
-  });
+          await saveStreamSheet(sheet);
+          activeStreamCell = null;
+        });
 
-  td.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      td.blur();
-    }
-  });
-}
+        td.addEventListener('keydown', event => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            td.blur();
           }
         });
       }
@@ -745,6 +745,7 @@ td.querySelectorAll('a').forEach(link => {
   $('stream-toolbar').hidden = !admin;
   $('add-stream-sheet').hidden = !admin;
 }
+
 
 function renderStreamTabs() {
   const tabs = $('stream-tabs');
