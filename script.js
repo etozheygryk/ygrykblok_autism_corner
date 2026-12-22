@@ -53,6 +53,14 @@ document.addEventListener('keydown', (event) => {
 function closeLogin() {
   $('login-modal').hidden = true;
   $('login-message').textContent = '';
+
+  if (window.location.hash.toLowerCase() === '#admin') {
+    history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search
+    );
+  }
 }
 
 function isAdmin() {
@@ -575,6 +583,7 @@ async function initialize() {
   }
 
   updateAdminInterface();
+  handleAdminRoute();
   // Перенос старых записей выполняется только после входа администратора,
   // поскольку публичным посетителям запрещено добавлять строки в таблицу.
   if (isAdmin()) await migrateLegacyPostsIfEmpty();
