@@ -20,18 +20,67 @@
     <span>●</span><span>●</span><span>●</span><span>●</span>
   </div>
 
-  <div class="winter-header-content">
-    <h1>Игрикблок | Уголок аутистического спектра</h1>
+  
+<div class="winter-header-content new-year-header-layout">
 
-    <div class="christmas-tree" aria-hidden="true">🎄</div>
+  <!-- ТАЙМЕР СЛЕВА -->
+  <div class="new-year-widget">
+
+    <div id="new-year-countdown">
+      <h2>🎄 До Нового года осталось 🎄</h2>
+
+      <div class="countdown-timer">
+        <div class="countdown-item">
+          <span id="ny-days">000</span>
+          <small>Дней</small>
+        </div>
+
+        <div class="countdown-item">
+          <span id="ny-hours">00</span>
+          <small>Часов</small>
+        </div>
+
+        <div class="countdown-item">
+          <span id="ny-minutes">00</span>
+          <small>Минут</small>
+        </div>
+
+        <div class="countdown-item">
+          <span id="ny-seconds">00</span>
+          <small>Секунд</small>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <div class="ekb-clock">
-  <span class="clock-label">Сейчас в Екатеринбурге:</span>
-  <time id="ekb-clock" aria-label="Текущая дата и время в Екатеринбурге">
-    00.00.0000 00:00:00
-  </time>
+  <!-- ЗАГОЛОВОК И ЧАСЫ ПО ЦЕНТРУ -->
+  <div class="header-center">
+    <h1>Игрикблок | Уголок аутистического спектра</h1>
+
+    <div class="ekb-clock">
+      <span class="clock-label">Сейчас в Екатеринбурге:</span>
+      <time id="ekb-clock" aria-label="Текущая дата и время в Екатеринбурге">
+        00.00.0000 00:00:00
+      </time>
+    </div>
+  </div>
+
+  <!-- ЁЛОЧКА СПРАВА -->
+  <div class="christmas-tree" aria-hidden="true">🎄</div>
+
 </div>
+
+<!-- НОВОГОДНЕЕ ПОЗДРАВЛЕНИЕ -->
+<div id="new-year-greeting" hidden>
+  <h2>🎉 С НОВЫМ ГОДОМ! 🎉</h2>
+
+  <img
+    src="new-year.gif"
+    alt="Новогодняя GIF-анимация"
+  >
+</div>
+
 
  <nav>
     <button class="nav-btn active" data-section="blog">Блог</button>
