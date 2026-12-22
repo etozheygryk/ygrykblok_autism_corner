@@ -578,6 +578,23 @@ let activeStreamSheetId = null;
 let selectedStreamRow = null;
 let selectedStreamColumn = null;
 
+
+let activeStreamCell = null;
+
+function sanitizeStreamCell(html) {
+  if (!window.DOMPurify) {
+    const element = document.createElement('div');
+    element.textContent = html || '';
+    return element.innerHTML;
+  }
+
+  return DOMPurify.sanitize(html || '', {
+    ALLOWED_TAGS: ['b', 'strong', 'i', 'em', 'u', 'span', 'a', 'br'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'style']
+  });
+}
+
+
 function getActiveStreamSheet() {
   return streamSheets.find(sheet => sheet.id === activeStreamSheetId);
 }
@@ -677,26 +694,40 @@ function renderStreamSheets() {
 
     (sheet.columns || []).forEach((column, columnIndex) => {
       const td = document.createElement('td');
-      td.textContent = row[columnIndex] ?? '';
+td.innerHTML = sanitizeStreamCell(row[columnIndex] ?? '');
 
-      if (isAdmin()) {
-        td.addEventListener('dblclick', () => {
-          td.contentEditable = 'true';
-          td.focus();
-        });
+td.querySelectorAll('a').forEach(link => {
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+});
 
-        td.addEventListener('blur', async () => {
-          if (td.contentEditable !== 'true') return;
-          td.contentEditable = 'false';
+     if (isAdmin()) {
+  td.addEventListener('dblclick', () => {
+    activeStreamCell = td;
+    td.contentEditable = 'true';
+    td.focus();
+  });
 
-          sheet.rows[rowIndex][columnIndex] = td.textContent;
-          await saveStreamSheet(sheet);
-        });
+  td.addEventListener('blur', async () => {
+    if (td.contentEditable !== 'true') return;
 
-        td.addEventListener('keydown', event => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            td.blur();
+    td.contentEditable = 'false';
+
+    sheet.rows[rowIndex][columnIndex] =
+      sanitizeStreamCell(td.innerHTML);
+
+    await saveStreamSheet(sheet);
+
+    activeStreamCell = null;
+  });
+
+  td.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      td.blur();
+    }
+  });
+}
           }
         });
       }
@@ -1005,6 +1036,115 @@ $('stream-csv-file')?.addEventListener('change', async event => {
 // Добавляем две кнопки управления листами в панель.
 const streamToolbar = $('stream-toolbar');
 if (streamToolbar) {
+  
+  // Панель форматирования текста
+  const formatToolbar = document.createElement('div');
+  formatToolbar.className = 'stream-format-toolbar';
+
+  function addFormatButton(label, command, title) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.title = title;
+
+    button.addEventListener('mousedown', event => {
+      event.preventDefault();
+    });
+
+    button.addEventListener('click', () => {
+      if (!isAdmin() || !activeStreamCell) {
+        alert('Сначала дважды щёлкни по ячейке.');
+        return;
+      }
+
+      activeStreamCell.focus();
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand(command, false, null);
+    });
+
+    formatToolbar.appendChild(button);
+  }
+
+  addFormatButton('B', 'bold', 'Жирный');
+  addFormatButton('I', 'italic', 'Курсив');
+  addFormatButton('U', 'underline', 'Подчёркнутый');
+
+  const colorButton = document.createElement('button');
+  colorButton.type = 'button';
+  colorButton.textContent = 'Цвет текста';
+
+  colorButton.addEventListener('mousedown', event => {
+    event.preventDefault();
+  });
+
+  colorButton.addEventListener('click', () => {
+    if (!isAdmin() || !activeStreamCell) {
+      alert('Сначала дважды щёлкни по ячейке.');
+      return;
+    }
+
+    const color = prompt('Введи HEX-цвет, например #ff0000:', '#ff0000');
+
+    if (!color) return;
+
+    if (!/^#[0-9a-f]{6}$/i.test(color)) {
+      alert('Нужен цвет в формате #RRGGBB.');
+      return;
+    }
+
+    activeStreamCell.focus();
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand('foreColor', false, color);
+  });
+
+  formatToolbar.appendChild(colorButton);
+
+  const linkButton = document.createElement('button');
+  linkButton.type = 'button';
+  linkButton.textContent = 'Вставить ссылку';
+  linkButton.addEventListener('mousedown', event => {
+    event.preventDefault();
+  });
+
+  linkButton.addEventListener('click', () => {
+    if (!isAdmin() || !activeStreamCell) {
+      alert('Сначала дважды щёлкни по ячейке.');
+      return;
+    }
+
+    const selection = window.getSelection();
+
+    if (!selection || !selection.toString().trim()) {
+      alert('Сначала выдели текст, который станет ссылкой.');
+      return;
+    }
+
+    const url = prompt('Вставь адрес ссылки (https://...)');
+    if (!url) return;
+
+    try {
+      const parsed = new URL(url);
+
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        throw new Error();
+      }
+
+      activeStreamCell.focus();
+      document.execCommand('createLink', false, parsed.href);
+
+      activeStreamCell.querySelectorAll('a').forEach(link => {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      });
+    } catch {
+      alert('Укажи корректную ссылку, начинающуюся с http:// или https://.');
+    }
+  });
+
+  formatToolbar.appendChild(linkButton);
+
+  streamToolbar.appendChild(formatToolbar);
+
   const renameSheetButton = document.createElement('button');
   renameSheetButton.type = 'button';
   renameSheetButton.textContent = 'Переименовать лист';
@@ -1053,19 +1193,25 @@ async function initialize() {
 }
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
- Promise.resolve().then(() =>
-  Promise.all([loadPosts(), loadGallery(), loadStreamSheets()])
-);
   const sessionUser = session?.user ?? null;
   currentUser = sessionUser?.id === ADMIN_UID ? sessionUser : null;
+
   updateAdminInterface();
-  loadStreamSheets();
-  // Перезагрузка после смены сессии нужна, чтобы черновики не оставались видны после выхода.
-  if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT' || _event === 'TOKEN_REFRESHED') {
-    Promise.resolve().then(() => Promise.all([loadPosts(), loadGallery()]));
+
+  if (
+    _event === 'SIGNED_IN' ||
+    _event === 'SIGNED_OUT' ||
+    _event === 'TOKEN_REFRESHED'
+  ) {
+    Promise.resolve().then(async () => {
+      await Promise.all([
+        loadPosts(),
+        loadGallery(),
+        loadStreamSheets()
+      ]);
+    });
   }
 });
-
 initialize();
 
 // Дата и часы Екатеринбурга
