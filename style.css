@@ -805,3 +805,21 @@ main {
 
 /* ===== КОНЕЦ РАЗДЕЛА «О САЙТЕ» ===== */
 
+/* ===== ПОДВАЛ САЙТА ===== */
+
+.site-footer {
+    margin-top: 30px;
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid #ccc;
+    color: #777;
+    font-size: 13px;
+}
+
+.site-footer p {
+    margin: 5px 0;
+}
+
+/* ===== КОНЕЦ ПОДВАЛА ===== */
+
+
