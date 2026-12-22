@@ -156,14 +156,29 @@
     </section>
 
     <section id="streams" class="section wide-section">
-      <h2>Гугл-таблица с киностримами</h2>
-      <div class="table-container">
-        <iframe
-          id="google-sheet"
-          src="https://docs.google.com/spreadsheets/d/1CU8CqGOsXDCCo0YsfVVicnBDGWsT_TLudyHHRH452vQ/edit?usp=sharing">
-        </iframe>
-      </div>
-    </section>
+  <h2>Записи киностримовстримов</h2>
+
+  <div class="stream-sheets">
+    <div class="stream-toolbar" id="stream-toolbar">
+      <button id="add-stream-row" type="button">+ Строка</button>
+      <button id="add-stream-column" type="button">+ Столбец</button>
+      <button id="rename-stream-column" type="button">Переименовать столбец</button>
+      <button id="delete-stream-column" type="button">Удалить столбец</button>
+      <button id="delete-stream-row" type="button">Удалить строку</button>
+      <button id="import-stream-csv" type="button">Импорт CSV</button>
+      <input id="stream-csv-file" type="file" accept=".csv,text/csv" hidden>
+    </div>
+
+    <div id="stream-table-wrapper" class="stream-table-wrapper">
+      <p>Загрузка таблицы...</p>
+    </div>
+
+    <div class="stream-sheet-tabs">
+      <div id="stream-tabs"></div>
+      <button id="add-stream-sheet" type="button" title="Добавить лист">+</button>
+    </div>
+  </div>
+</section>
 
     <section id="gallery" class="section">
       <h2>Галерея</h2>
