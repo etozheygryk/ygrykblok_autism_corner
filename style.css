@@ -1071,3 +1071,34 @@ main {
     }
 }
 
+
+/* ===== ФОРМАТИРОВАНИЕ ТАБЛИЦЫ ===== */
+
+.stream-format-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+    padding-top: 5px;
+}
+
+.stream-format-toolbar button {
+    min-width: 38px;
+    padding: 7px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+}
+
+.stream-format-toolbar button:hover {
+    background: #e2e8f0;
+}
+
+.stream-table td a {
+    color: #1769aa;
+    text-decoration: underline;
+}
+
+
