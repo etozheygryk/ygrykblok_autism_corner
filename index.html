@@ -33,13 +33,13 @@
   </time>
 </div>
 
-  <nav>
+ <nav>
     <button class="nav-btn active" data-section="blog">Блог</button>
     <button class="nav-btn" data-section="twitch">Twitch</button>
     <button class="nav-btn" data-section="streams">Записи стримов</button>
     <button class="nav-btn" data-section="gallery">Галерея</button>
     <button class="nav-btn" data-section="about">О сайте</button>
-  </nav>
+</nav>
 </header>
 
 <main>
@@ -141,13 +141,72 @@
       </div>
 
       <p id="gallery-message" class="gallery-message" role="status" aria-live="polite"></p>
+     
       <div id="gallery-grid" class="gallery-grid">
         <p>Загружаем галерею…</p>
       </div>
     </section>
-  </main>
+
+    
+<!-- РАЗДЕЛ О САЙТЕ -->
+<section id="about" class="section">
+  <h2>О сайте</h2>
+
+  <h3>ДОБРО ПОЖАЛОВАТЬ НА СЕРВЕР ШИЗОФРЕНИЯ</h3>
+
+  <p>
+    Это мой сайт, где всё обо мне.
+    Вместо Телеграма решил вести свой сайт — это лучше. Намного.
+  </p>
+
+  <p>
+    Здесь есть плеер Twitch, чтобы прямо на сайте смотреть мои стримы.
+    В блоге буду писать всё, что захочу, а также рассказывать
+    об обновлениях сайта.
+  </p>
+
+  <p><b>Сайт создан:</b> 21.12.2026</p>
+
+  <h3>Кратко о разделах</h3>
+
+  <ul class="about-list">
+    <li><b>Блог</b> — публикации, как в Телеграме, анонсы стримов и обновлений сайта.</li>
+    <li><b>Twitch</b> — плеер и чат с Twitch.</li>
+    <li><b>Записи стримов</b> — Google-таблица с киностримами, VOD, оценками и т. д.</li>
+    <li><b>Галерея</b> — приколы, мемы, ржаки. (Возможно, для просмотра изображений на сайте нужен VPN.)</li>
+  </ul>
+
+  <h3>Ссылки на меня</h3>
+
+  <ul class="about-links">
+    <li>
+      <a href="https://github.com/etozheygryk"
+         target="_blank" rel="noopener noreferrer">
+        ГитХаб
+      </a>
+    </li>
+
+    <li>
+      <a href="https://twitch.tv/etozheygryk"
+         target="_blank" rel="noopener noreferrer">
+        Канал на Твитче
+      </a>
+    </li>
+  </ul>
+
+  <p class="about-footer">
+    Приятного изучения сайта!
+  </p>
+</section>
+
+
 
   <!-- Окно входа не отображается посетителям. Открывается Ctrl + Shift + A. -->
+    <footer class="site-footer">
+    <p>© 2026 Игрикблок</p>
+    <p>Личный сайт. Все права защищены.</p>
+    <p>Создано с любовью и при помощи чатагпт</p>
+  </footer>
   <div id="login-modal" class="login-modal" hidden>
     <div class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-heading">
       <button id="close-login" class="modal-close" type="button" aria-label="Закрыть">×</button>
