@@ -773,3 +773,35 @@ main {
 }
 
 /* ===== АНИМАЦИЯ СНЕГА: КОНЕЦ ===== */
+
+
+/* ===== РАЗДЕЛ «О САЙТЕ» ===== */
+
+.about-list,
+.about-links {
+    margin: 12px 0 20px 25px;
+}
+
+.about-list li,
+.about-links li {
+    margin-bottom: 8px;
+}
+
+.about-links a {
+    color: #145da0;
+    text-decoration: underline;
+}
+
+.about-links a:hover {
+    color: #c62828;
+}
+
+.about-footer {
+    margin-top: 25px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    color: #666;
+}
+
+/* ===== КОНЕЦ РАЗДЕЛА «О САЙТЕ» ===== */
+
