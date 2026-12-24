@@ -137,8 +137,8 @@
     </section>
 
    
-<section id="twitch" class="section">
-  
+```html
+<!-- ===== СЕКЦИЯ СТРИМА ===== -->
 <section id="twitch" class="section">
 
   <h2>Мой стрим</h2>
@@ -157,7 +157,7 @@
 
   <div class="twitch-container">
 
-    <!-- ВИДЕОПЛЕЕР -->
+    <!-- ВИДЕО -->
     <div class="player">
       <iframe
         id="twitch-player"
@@ -166,7 +166,7 @@
       </iframe>
     </div>
 
-    <!-- НЕЗАВИСИМЫЙ ПЕРЕКЛЮЧАТЕЛЬ ЧАТА -->
+    <!-- ЧАТ -->
     <div class="chat">
 
       <div class="chat-switcher">
@@ -183,7 +183,7 @@
       <iframe
         id="stream-chat"
         src="https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io"
-        title="ЧАЧ">
+        title="Чат трансляции">
       </iframe>
 
     </div>
@@ -192,15 +192,13 @@
 
 </section>
 
+<!-- ===== ЗАПИСИ СТРИМОВ ===== -->
 <section id="streams" class="section wide-section">
 
-
-
-
-    <section id="streams" class="section wide-section">
   <h2>Записи киностримов</h2>
 
   <div class="stream-sheets">
+
     <div class="stream-toolbar" id="stream-toolbar">
       <button id="add-stream-row" type="button">+ Строка</button>
       <button id="add-stream-column" type="button">+ Столбец</button>
@@ -219,8 +217,12 @@
       <div id="stream-tabs"></div>
       <button id="add-stream-sheet" type="button" title="Добавить лист">+</button>
     </div>
+
   </div>
+
 </section>
+```
+
 
     <section id="gallery" class="section">
       <h2>Галерея</h2>
