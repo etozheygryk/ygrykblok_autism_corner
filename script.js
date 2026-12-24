@@ -1307,17 +1307,30 @@ setInterval(updateEkaterinburgClock, 1000);
 
 
 function switchStreamPlayer(player) {
-  const iframe = document.getElementById('twitch-player');
+  const video = document.getElementById('twitch-player');
+  const chat = document.getElementById('stream-chat');
 
-  const players = {
-    twitch: 'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io',
-    goodgame: 'https://goodgame.ru/player?188606',
-    kick: 'https://player.kick.com/etozheygryk'
+  const platforms = {
+    twitch: {
+      video: 'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io',
+      chat: 'https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io'
+    },
+
+    goodgame: {
+      video: 'https://goodgame.ru/player?188606',
+      chat: 'https://goodgame.ru/chat/188606'
+    },
+
+    kick: {
+      video: 'https://player.kick.com/etozheygryk',
+      chat: 'https://kick.com/popout/etozheygryk/chat'
+    }
   };
 
-  if (!players[player]) return;
+  if (!platforms[player]) return;
 
-  iframe.src = players[player];
+  video.src = platforms[player].video;
+  chat.src = platforms[player].chat;
 
   document.querySelectorAll('.player-switcher button')
     .forEach(button => {
@@ -1327,6 +1340,7 @@ function switchStreamPlayer(player) {
       );
     });
 }
+
 
 
 
