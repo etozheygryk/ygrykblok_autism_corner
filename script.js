@@ -1307,6 +1307,7 @@ setInterval(updateEkaterinburgClock, 1000);
 /* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
 
 // ===== ПЕРЕКЛЮЧЕНИЕ ВИДЕО =====
+
 function switchStreamPlayer(player) {
   const iframe = document.getElementById('twitch-player');
 
@@ -1316,7 +1317,7 @@ function switchStreamPlayer(player) {
     kick: 'https://player.kick.com/etozheygryk'
   };
 
-  if (!players[player]) return;
+  if (!iframe || !players[player]) return;
 
   iframe.src = players[player];
 
@@ -1331,6 +1332,7 @@ function switchStreamPlayer(player) {
 
 
 // ===== ПЕРЕКЛЮЧЕНИЕ ЧАТА =====
+
 function switchStreamChat(chat) {
   const iframe = document.getElementById('stream-chat');
 
@@ -1340,7 +1342,7 @@ function switchStreamChat(chat) {
     kick: 'https://kick.com/popout/etozheygryk/chat'
   };
 
-  if (!chats[chat]) return;
+  if (!iframe || !chats[chat]) return;
 
   iframe.src = chats[chat];
 
@@ -1352,6 +1354,7 @@ function switchStreamChat(chat) {
       );
     });
 }
+
 
 
 
