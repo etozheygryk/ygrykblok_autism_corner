@@ -1158,3 +1158,26 @@ main {
     width: 100%;
 }
 
+
+/* ===== КНОПКИ ПЕРЕКЛЮЧЕНИЯ ЧАТА ===== */
+
+.chat-switcher button {
+    padding: 9px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.chat-switcher button:hover {
+    background: #eee;
+}
+
+.chat-switcher button.active {
+    background: #9147ff;
+    color: #fff;
+    border-color: #9147ff;
+    font-weight: bold;
+}
