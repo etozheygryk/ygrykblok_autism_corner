@@ -1305,22 +1305,19 @@ setInterval(updateEkaterinburgClock, 1000);
 })();
 
 
+
 function switchStreamPlayer(player) {
   const iframe = document.getElementById('twitch-player');
 
-  const twitchUrl =
-    'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io';
+  const players = {
+    twitch: 'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io',
+    goodgame: 'https://goodgame.ru/player?188606',
+    kick: 'https://player.kick.com/etozheygryk'
+  };
 
-  const goodgameUrl =
-    'https://goodgame.ru/player?188606';
+  if (!players[player]) return;
 
-  if (player === 'twitch') {
-    iframe.src = twitchUrl;
-  } else if (player === 'goodgame') {
-    iframe.src = goodgameUrl;
-  } else {
-    return;
-  }
+  iframe.src = players[player];
 
   document.querySelectorAll('.player-switcher button')
     .forEach(button => {
@@ -1330,6 +1327,7 @@ function switchStreamPlayer(player) {
       );
     });
 }
+
 
 
 /* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
