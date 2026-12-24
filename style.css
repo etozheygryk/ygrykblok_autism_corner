@@ -159,14 +159,15 @@ main {
    TWITCH
    ========================================= */
 
+
 .twitch-container {
   display: flex;
-  gap: 10px;
-  height: 600px;
+  gap: 12px;
+  height: 700px;
 }
 
 .player {
-  flex: 3;
+  flex: 3.5;
   min-width: 0;
 }
 
@@ -182,6 +183,7 @@ main {
   height: 100%;
   border: 1px solid #ccc;
 }
+
 
 /* =========================================
    ТАБЛИЦА ТРАНСЛЯЦИЙ
@@ -1127,5 +1129,12 @@ main {
     color: #fff;
     border-color: #9147ff;
     font-weight: bold;
+}
+
+/* ===== РАСШИРЕННАЯ СТРАНИЦА TWITCH ===== */
+
+#twitch {
+    max-width: 1500px;
+    width: 100%;
 }
 
