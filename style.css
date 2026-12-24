@@ -1102,3 +1102,30 @@ main {
 }
 
 
+.player-switcher {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.player-switcher button {
+    padding: 9px 20px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.player-switcher button:hover {
+    background: #eee;
+}
+
+.player-switcher button.active {
+    background: #9147ff;
+    color: #fff;
+    border-color: #9147ff;
+    font-weight: bold;
+}
+
