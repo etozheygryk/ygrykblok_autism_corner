@@ -1304,33 +1304,21 @@ setInterval(updateEkaterinburgClock, 1000);
     setInterval(updateCountdown, 1000);
 })();
 
+/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
 
-
+// ===== ПЕРЕКЛЮЧЕНИЕ ВИДЕО =====
 function switchStreamPlayer(player) {
-  const video = document.getElementById('twitch-player');
-  const chat = document.getElementById('stream-chat');
+  const iframe = document.getElementById('twitch-player');
 
-  const platforms = {
-    twitch: {
-      video: 'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io',
-      chat: 'https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io'
-    },
-
-    goodgame: {
-      video: 'https://goodgame.ru/player?188606',
-      chat: 'https://goodgame.ru/chat/188606'
-    },
-
-    kick: {
-      video: 'https://player.kick.com/etozheygryk',
-      chat: 'https://kick.com/popout/etozheygryk/chat'
-    }
+  const players = {
+    twitch: 'https://player.twitch.tv/?channel=etozheygryk&parent=etozheygryk.github.io',
+    goodgame: 'https://goodgame.ru/player?188606',
+    kick: 'https://player.kick.com/etozheygryk'
   };
 
-  if (!platforms[player]) return;
+  if (!players[player]) return;
 
-  video.src = platforms[player].video;
-  chat.src = platforms[player].chat;
+  iframe.src = players[player];
 
   document.querySelectorAll('.player-switcher button')
     .forEach(button => {
@@ -1342,6 +1330,29 @@ function switchStreamPlayer(player) {
 }
 
 
+// ===== ПЕРЕКЛЮЧЕНИЕ ЧАТА =====
+function switchStreamChat(chat) {
+  const iframe = document.getElementById('stream-chat');
+
+  const chats = {
+    twitch: 'https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io',
+    goodgame: 'https://goodgame.ru/chat/188606',
+    kick: 'https://kick.com/popout/etozheygryk/chat'
+  };
+
+  if (!chats[chat]) return;
+
+  iframe.src = chats[chat];
+
+  document.querySelectorAll('.chat-switcher button')
+    .forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.textContent.trim().toLowerCase() === chat
+      );
+    });
+}
 
 
-/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
+
+
