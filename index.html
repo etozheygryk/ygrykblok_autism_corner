@@ -138,33 +138,26 @@
 
    
 <section id="twitch" class="section">
+  
+<section id="twitch" class="section">
+
   <h2>Мой стрим</h2>
 
+  <!-- ПЕРЕКЛЮЧАТЕЛЬ ВИДЕО -->
+  <div class="player-switcher">
+    <button type="button" class="active"
+      onclick="switchStreamPlayer('twitch')">Twitch</button>
 
- 
-<div class="player-switcher">
-  <button
-    type="button"
-    class="active"
-    onclick="switchStreamPlayer('twitch')">
-    Twitch
-  </button>
+    <button type="button"
+      onclick="switchStreamPlayer('goodgame')">GoodGame</button>
 
-  <button
-    type="button"
-    onclick="switchStreamPlayer('goodgame')">
-    GoodGame
-  </button>
-
-  <button
-    type="button"
-    onclick="switchStreamPlayer('kick')">
-    Kick
-  </button>
-</div>
-
+    <button type="button"
+      onclick="switchStreamPlayer('kick')">Kick</button>
+  </div>
 
   <div class="twitch-container">
+
+    <!-- ВИДЕОПЛЕЕР -->
     <div class="player">
       <iframe
         id="twitch-player"
@@ -173,14 +166,34 @@
       </iframe>
     </div>
 
-   
-<div class="chat">
-  <iframe
-    id="stream-chat"
-    src="https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io"
-    title="ЧАЧ)">
-  </iframe>
-</div>
+    <!-- НЕЗАВИСИМЫЙ ПЕРЕКЛЮЧАТЕЛЬ ЧАТА -->
+    <div class="chat">
+
+      <div class="chat-switcher">
+        <button type="button" class="active"
+          onclick="switchStreamChat('twitch')">Twitch</button>
+
+        <button type="button"
+          onclick="switchStreamChat('goodgame')">GoodGame</button>
+
+        <button type="button"
+          onclick="switchStreamChat('kick')">Kick</button>
+      </div>
+
+      <iframe
+        id="stream-chat"
+        src="https://www.twitch.tv/embed/etozheygryk/chat?parent=etozheygryk.github.io"
+        title="ЧАЧ">
+      </iframe>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section id="streams" class="section wide-section">
+
 
 
 
