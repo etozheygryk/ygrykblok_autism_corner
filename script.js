@@ -1237,75 +1237,6 @@ function updateEkaterinburgClock() {
 updateEkaterinburgClock();
 setInterval(updateEkaterinburgClock, 1000);
 
-/* ===== НОВОГОДНИЙ СНЕГОПАД: НАЧАЛО ===== */
-
-(function createWinterSnow() {
-    // Не запускаем анимацию, если пользователь отключил движение
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
-    }
-
-    const snowContainer = document.createElement('div');
-    snowContainer.id = 'winter-snow';
-    snowContainer.setAttribute('aria-hidden', 'true');
-
-    document.body.appendChild(snowContainer);
-
-    for (let i = 0; i < 35; i++) {
-        const snowflake = document.createElement('span');
-
-        snowflake.textContent = '❄';
-
-        snowflake.style.setProperty('--snow-left', `${Math.random() * 100}vw`);
-        snowflake.style.setProperty('--snow-duration', `${8 + Math.random() * 12}s`);
-        snowflake.style.setProperty('--snow-delay', `${Math.random() * -20}s`);
-        snowflake.style.setProperty('--snow-size', `${10 + Math.random() * 14}px`);
-
-        snowContainer.appendChild(snowflake);
-    }
-})();
-
-/* ===== НОВОГОДНИЙ СНЕГОПАД: КОНЕЦ ===== */
-
-
-/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: НАЧАЛО ===== */
-
-(function newYearCountdown() {
-    // 1 января 2027, 00:00 по Екатеринбургу (UTC+5)
-    const newYearDate = new Date('2027-01-01T00:00:00+05:00');
-
-    const countdown = document.getElementById('new-year-countdown');
-    const greeting = document.getElementById('new-year-greeting');
-
-    if (!countdown || !greeting) return;
-
-    function updateCountdown() {
-        const now = new Date();
-        const difference = newYearDate.getTime() - now.getTime();
-
-        if (difference <= 0) {
-            countdown.hidden = true;
-            greeting.hidden = false;
-            return;
-        }
-
-        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((difference / (1000 * 60)) % 60);
-        const seconds = Math.floor((difference / 1000) % 60);
-
-        document.getElementById('ny-days').textContent = days;
-        document.getElementById('ny-hours').textContent = String(hours).padStart(2, '0');
-        document.getElementById('ny-minutes').textContent = String(minutes).padStart(2, '0');
-        document.getElementById('ny-seconds').textContent = String(seconds).padStart(2, '0');
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-})();
-
-/* ===== ТАЙМЕР ДО НОВОГО 2027 ГОДА: КОНЕЦ ===== */
-
 // ===== ПЕРЕКЛЮЧЕНИЕ ВИДЕО =====
 
 function switchStreamPlayer(player) {
@@ -1354,8 +1285,3 @@ function switchStreamChat(chat) {
       );
     });
 }
-
-
-
-
-
